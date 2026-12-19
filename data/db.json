@@ -45,6 +45,149 @@
         }
       ],
       "totalViews": 14882
+    },
+    {
+      "id": "de581e91-ff19-4853-8352-cbff6c45d0e0",
+      "at": "2026-12-19T22:18:48.873Z",
+      "source": "manual",
+      "note": "YouTube en vivo: 14 videos en RSS, 7 actualizados por ID.",
+      "platforms": [
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "handle": "@FrutiNovelasTVHD",
+          "followers": 34,
+          "views": 10561,
+          "likes": 150,
+          "posts": 14,
+          "status": "en vivo · YouTube RSS",
+          "lastAt": "2026-12-19T22:18:48.873Z"
+        },
+        {
+          "id": "facebook",
+          "name": "Facebook",
+          "handle": "De Cero a Manhattan (NYC Frutiss)",
+          "followers": 9,
+          "views": 970,
+          "likes": null,
+          "posts": 2,
+          "status": "pendiente",
+          "lastAt": null
+        },
+        {
+          "id": "instagram",
+          "name": "Instagram",
+          "handle": "@frutinovelas.cuenca · @nycfrutiss.nyc",
+          "followers": 36,
+          "views": 2307,
+          "likes": 4,
+          "posts": 10,
+          "status": "pendiente",
+          "lastAt": null
+        },
+        {
+          "id": "tiktok",
+          "name": "TikTok",
+          "handle": "@cdexorden",
+          "followers": 9,
+          "views": 1181,
+          "likes": 33,
+          "posts": 9,
+          "status": "pendiente",
+          "lastAt": null
+        }
+      ],
+      "totalViews": 15019,
+      "youtube": {
+        "channelId": "UC2S2dz0wpZnjLu1TcxvVEIQ",
+        "entries": [
+          {
+            "platformId": "yL9uiWNBH8I",
+            "title": "NYC Frutiss Capítulo 2 | La llamada",
+            "views": 1,
+            "likes": 0
+          },
+          {
+            "platformId": "6dNVQp9hqI4",
+            "title": "FRUTI-NOVELA Capítulo 5 Extra | Los vestidos | Cuenca Moda Style",
+            "views": 68,
+            "likes": 2
+          },
+          {
+            "platformId": "dIDwnfJ3KSg",
+            "title": "NYC Frutiss Capítulo 1 | La llave",
+            "views": 11,
+            "likes": 2
+          },
+          {
+            "platformId": "fGHXTShqC7Q",
+            "title": "FRUIT GIRLS Capítulo 1 | ¡Navidad en Cuenca! | Cuenca Moda Style",
+            "views": 4,
+            "likes": 0
+          },
+          {
+            "platformId": "vUteX18Yyd4",
+            "title": "FRUTI-NOVELA Capítulo 4 Extra | Calle Larga | Cuenca Moda Style",
+            "views": 247,
+            "likes": 8
+          },
+          {
+            "platformId": "Wh7_PIYtKHw",
+            "title": "LA CASA DE LAS FRUTAS Capítulo 1 | La llegada | Cuenca Moda Style",
+            "views": 169,
+            "likes": 2
+          },
+          {
+            "platformId": "_n5QFuPwa-U",
+            "title": "FRUTI-NOVELA Capítulo 11 | El final | Cuenca Moda Style",
+            "views": 1746,
+            "likes": 24
+          },
+          {
+            "platformId": "mvXuy54Ndxs",
+            "title": "FRUTI-NOVELA Capítulo 10 | La gala | Cuenca Moda Style",
+            "views": 1914,
+            "likes": 17
+          },
+          {
+            "platformId": "ZVY1ZxgJWvo",
+            "title": "FRUTI-NOVELA Capítulo 8 | ¡Un pedido rumbo a su destino! | Cuenca Moda Style",
+            "views": 71,
+            "likes": 3
+          },
+          {
+            "platformId": "FTP7beXO8ZE",
+            "title": "FRUTI-NOVELA Capítulo 6 | ¡El Live está que arde! | Cuenca Moda Style",
+            "views": 158,
+            "likes": 5
+          },
+          {
+            "platformId": "_p6M43LhqjQ",
+            "title": "FRUTI-NOVELA Capítulo 4 | ¡Amor a primera vista! | Cuenca Moda Style",
+            "views": 467,
+            "likes": 10
+          },
+          {
+            "platformId": "rbarY0giS6Q",
+            "title": "FRUTI-NOVELA Capítulo 3 | El secreto | Cuenca Moda Style",
+            "views": 782,
+            "likes": 9
+          },
+          {
+            "platformId": "i9kge2qmh84",
+            "title": "FRUTI-NOVELA Capítulo 2 | El descubrimiento | Cuenca Moda Style",
+            "views": 316,
+            "likes": 8
+          },
+          {
+            "platformId": "0x-edPT7SlI",
+            "title": "FRUTI-NOVELA Capítulo 1 | ¡No tengo qué ponerme! | Cuenca Moda Style",
+            "views": 4607,
+            "likes": 60
+          }
+        ],
+        "matched": 7
+      }
     }
   ],
   "platforms": [
@@ -53,11 +196,13 @@
       "followersLabel": "suscriptores",
       "handle": "@FrutiNovelasTVHD",
       "id": "youtube",
-      "likes": null,
+      "likes": 150,
       "name": "YouTube",
       "note": "Meta: 1.000 suscriptores y 10 millones de vistas Shorts calificadas en 90 días.",
       "posts": 14,
-      "views": 10424
+      "views": 10561,
+      "lastAt": "2026-12-19T22:18:48.873Z",
+      "lastSource": "YouTube RSS en vivo"
     },
     {
       "followers": 9,
@@ -181,7 +326,7 @@
       "video": "NYC Frutiss cap. 1 · La llave"
     }
   ],
-  "updatedAt": "2026-12-19T22:04:34.645Z",
+  "updatedAt": "2026-12-19T22:18:51.089Z",
   "videos": [
     {
       "chapter": 1,
@@ -199,7 +344,10 @@
           "views": null
         },
         "youtube": {
-          "views": 4581
+          "views": 4607,
+          "platformId": "0x-edPT7SlI",
+          "likes": 60,
+          "at": "2026-12-19T22:18:48.873Z"
         }
       },
       "model": true,
@@ -233,7 +381,8 @@
       ],
       "retentionNote": "Video modelo: el primero que pegó. Curva de referencia para comparar capítulos nuevos.",
       "series": "Fruti-Novela",
-      "title": "Capítulo 1"
+      "title": "Capítulo 1",
+      "youtubeId": "0x-edPT7SlI"
     },
     {
       "chapter": 2,
@@ -250,7 +399,10 @@
           "views": null
         },
         "youtube": {
-          "views": 313
+          "views": 316,
+          "platformId": "i9kge2qmh84",
+          "likes": 8,
+          "at": "2026-12-19T22:18:48.873Z"
         }
       },
       "retention": [
@@ -282,7 +434,8 @@
         22
       ],
       "series": "Fruti-Novela",
-      "title": "Capítulo 2"
+      "title": "Capítulo 2",
+      "youtubeId": "i9kge2qmh84"
     },
     {
       "chapter": 10,
@@ -299,7 +452,10 @@
           "views": null
         },
         "youtube": {
-          "views": 1911
+          "views": 1914,
+          "platformId": "mvXuy54Ndxs",
+          "likes": 17,
+          "at": "2026-12-19T22:18:48.873Z"
         }
       },
       "retention": [
@@ -331,7 +487,8 @@
         28
       ],
       "series": "Fruti-Novela",
-      "title": "Capítulo 10"
+      "title": "Capítulo 10",
+      "youtubeId": "mvXuy54Ndxs"
     },
     {
       "chapter": 11,
@@ -348,7 +505,10 @@
           "views": null
         },
         "youtube": {
-          "views": 1731
+          "views": 1746,
+          "platformId": "_n5QFuPwa-U",
+          "likes": 24,
+          "at": "2026-12-19T22:18:48.873Z"
         }
       },
       "retention": [
@@ -380,7 +540,8 @@
         27
       ],
       "series": "Fruti-Novela",
-      "title": "Capítulo 11"
+      "title": "Capítulo 11",
+      "youtubeId": "_n5QFuPwa-U"
     },
     {
       "chapter": 1,
@@ -399,7 +560,10 @@
           "views": null
         },
         "youtube": {
-          "views": 10
+          "views": 11,
+          "platformId": "dIDwnfJ3KSg",
+          "likes": 2,
+          "at": "2026-12-19T22:18:48.873Z"
         }
       },
       "retention": [
@@ -436,7 +600,8 @@
         8
       ],
       "series": "NYC Frutiss",
-      "title": "La llave"
+      "title": "La llave",
+      "youtubeId": "dIDwnfJ3KSg"
     },
     {
       "chapter": 2,
@@ -454,7 +619,10 @@
           "views": null
         },
         "youtube": {
-          "views": 1
+          "views": 1,
+          "platformId": "yL9uiWNBH8I",
+          "likes": 0,
+          "at": "2026-12-19T22:18:48.872Z"
         }
       },
       "retention": [
@@ -492,7 +660,8 @@
       ],
       "retentionNote": "Facebook: 100% → 71% → 46% en los primeros 2 segundos. El gancho inicial es el punto a mejorar.",
       "series": "NYC Frutiss",
-      "title": "La llamada"
+      "title": "La llamada",
+      "youtubeId": "yL9uiWNBH8I"
     },
     {
       "chapter": 3,
@@ -575,7 +744,10 @@
           "views": null
         },
         "youtube": {
-          "views": 166
+          "views": 169,
+          "platformId": "Wh7_PIYtKHw",
+          "likes": 2,
+          "at": "2026-12-19T22:18:48.873Z"
         }
       },
       "retention": [
@@ -602,7 +774,8 @@
         28
       ],
       "series": "La Casa de las Frutas",
-      "title": "Capítulo 1"
+      "title": "Capítulo 1",
+      "youtubeId": "Wh7_PIYtKHw"
     }
   ]
 }

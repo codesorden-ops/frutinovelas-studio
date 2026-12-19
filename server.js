@@ -15,6 +15,8 @@ const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DB_FILE = path.join(ROOT, 'data', 'db.json');
 const SPIDER_INTERVAL_MS = 10 * 60 * 1000; // cada 10 minutos
+const YOUTUBE_CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID || 'UC2S2dz0wpZnjLu1TcxvVEIQ';
+const YOUTUBE_RSS_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`;
 const PROMPT_STATUSES = ['borrador', 'aprobado', 'generando', 'listo', 'publicado'];
 
 /* ---------------- Datos ---------------- */
@@ -38,29 +40,124 @@ function saveDb() {
 }
 
 /* ---------------- Spider ----------------
- * Cada 10 minutos registra una lectura con los totales actuales por plataforma
- * y la acumula en db.history (archivo JSON local), sin borrar lo anterior.
- * Cuando se conecten las APIs oficiales de cada plataforma, aquí se reemplaza
- * la fuente de datos; el historial y el panel quedan iguales. */
-function runSpider(source) {
-  const snapshot = {
-    id: crypto.randomUUID(),
-    at: new Date().toISOString(),
-    source: source || 'programada',
-    note: 'Lectura registrada desde los datos cargados en el panel. Conectar APIs oficiales para lectura en vivo.',
-    platforms: db.platforms.map((p) => ({
-      id: p.id, name: p.name, handle: p.handle,
-      followers: p.followers, views: p.views, likes: p.likes, posts: p.posts,
-    })),
+ * Cada 10 minutos lee en vivo el RSS público de YouTube del canal
+ * @FrutiNovelasTVHD y actualiza vistas/likes de los videos que coincidan
+ * por ID. Facebook/Instagram/TikTok entran por POST /api/ingest (Muse los
+ * lee con sus conectores y empuja las cifras). Todo queda en db.history. */
+function decodeXml(s) {
+  return String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&');
+}
+function parseYoutubeRss(xml) {
+  const entries = [];
+  for (const block of String(xml).split('<entry>').slice(1)) {
+    const id = (block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1];
+    if (!id) continue;
+    const title = decodeXml((block.match(/<media:title>([^<]*)<\/media:title>/) || block.match(/<title>([^<]*)<\/title>/) || [])[1] || '');
+    const views = Number((block.match(/<media:statistics[^>]*views="(\d+)"/) || [])[1]);
+    const likes = Number((block.match(/<media:starRating[^>]*count="(\d+)"/) || [])[1]);
+    entries.push({ platformId: id, title, views: Number.isFinite(views) ? views : null, likes: Number.isFinite(likes) ? likes : null });
+  }
+  return entries;
+}
+async function fetchYoutube() {
+  const res = await fetch(YOUTUBE_RSS_URL, { headers: { 'User-Agent': 'FrutiNovelasStudio/1.0' }, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`YouTube RSS HTTP ${res.status}`);
+  return parseYoutubeRss(await res.text());
+}
+function youtubeIdOf(video) {
+  if (video.youtubeId) return video.youtubeId;
+  const m = video.metrics && video.metrics.youtube;
+  if (m && m.platformId) return m.platformId;
+  const pub = (db.publications || []).find((x) => /youtube/i.test(x.platform || '') &&
+    x.video && x.video.toLowerCase().includes((video.series || '').toLowerCase().split(' ')[0]) &&
+    new RegExp(`cap\\.?\\s*${video.chapter}\\b`, 'i').test(x.video));
+  const match = pub && String(pub.url || '').match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{6,})/);
+  return match ? match[1] : null;
+}
+function platformStatus(p) {
+  if (p.id === 'youtube') return p.lastError && !p.lastAt ? 'pendiente' : 'en vivo · YouTube RSS';
+  return p.lastAt ? 'vía Muse' : 'pendiente';
+}
+function snapshot(source, note, extra) {
+  const snap = {
+    id: crypto.randomUUID(), at: new Date().toISOString(), source, note,
+    platforms: db.platforms.map((p) => ({ id: p.id, name: p.name, handle: p.handle, followers: p.followers, views: p.views, likes: p.likes, posts: p.posts, status: platformStatus(p), lastAt: p.lastAt || null })),
     totalViews: db.platforms.reduce((sum, p) => sum + (p.views || 0), 0),
+    ...(extra || {}),
   };
-  db.history.push(snapshot);
+  db.history.push(snap);
   if (db.history.length > 5000) db.history = db.history.slice(-5000);
   saveDb();
-  console.log(`[spider] ${snapshot.at} (${snapshot.source}) totalViews=${snapshot.totalViews}`);
-  return snapshot;
+  console.log(`[spider] ${snap.at} (${source}) totalViews=${snap.totalViews} ${note}`);
+  return snap;
 }
-setInterval(() => { try { runSpider('programada'); } catch (e) { console.error('[spider]', e); } }, SPIDER_INTERVAL_MS);
+async function runSpider(source) {
+  source = source || 'programada';
+  const yt = db.platforms.find((p) => p.id === 'youtube');
+  try {
+    const entries = await fetchYoutube();
+    let matched = 0;
+    for (const e of entries) {
+      const video = db.videos.find((v) => youtubeIdOf(v) === e.platformId);
+      if (!video) continue;
+      video.youtubeId = e.platformId;
+      video.metrics = video.metrics || {};
+      video.metrics.youtube = { ...(video.metrics.youtube || {}), platformId: e.platformId, views: e.views, likes: e.likes, at: new Date().toISOString() };
+      matched++;
+    }
+    if (yt) {
+      const feedViews = entries.reduce((s, e) => s + (e.views || 0), 0);
+      const feedLikes = entries.reduce((s, e) => s + (e.likes || 0), 0);
+      if (feedViews > 0) yt.views = Math.max(yt.views || 0, feedViews);
+      yt.likes = feedLikes;
+      yt.posts = Math.max(yt.posts || 0, entries.length);
+      yt.lastAt = new Date().toISOString(); yt.lastSource = 'YouTube RSS en vivo'; delete yt.lastError;
+    }
+    return snapshot(source, `YouTube en vivo: ${entries.length} videos en RSS, ${matched} actualizados por ID.`,
+      { youtube: { channelId: YOUTUBE_CHANNEL_ID, entries, matched } });
+  } catch (err) {
+    if (yt) yt.lastError = String(err.message || err);
+    return snapshot(source, `YouTube no respondió (${err.message || err}); se conservan las últimas cifras.`,
+      { youtube: { channelId: YOUTUBE_CHANNEL_ID, error: String(err.message || err) } });
+  }
+}
+setInterval(() => { runSpider('programada').catch((e) => console.error('[spider]', e)); }, SPIDER_INTERVAL_MS);
+
+/* Ingest: Muse empuja cifras de Facebook/Instagram/TikTok leídas por sus conectores */
+function ingest(body) {
+  const platformId = String(body.platform || '').toLowerCase().trim();
+  const platform = db.platforms.find((p) => p.id === platformId || p.name.toLowerCase() === platformId);
+  if (!platform) return { error: `Plataforma no conocida: ${body.platform}` };
+  if (body.account) platform.handle = String(body.account);
+  for (const k of ['followers', 'views', 'likes', 'posts']) {
+    if (body[k] !== undefined && body[k] !== null && Number.isFinite(Number(body[k]))) platform[k] = Number(body[k]);
+  }
+  let matched = 0;
+  for (const item of Array.isArray(body.videos) ? body.videos : []) {
+    const video = db.videos.find((v) => v.id === item.id ||
+      (item.platformId && v.metrics && v.metrics[platform.id] && v.metrics[platform.id].platformId === item.platformId) ||
+      (item.platformId && platform.id === 'youtube' && youtubeIdOf(v) === item.platformId));
+    if (!video) continue;
+    video.metrics = video.metrics || {};
+    const m = { ...(video.metrics[platform.id] || {}) };
+    if (item.platformId) m.platformId = String(item.platformId);
+    if (item.views !== undefined) m.views = item.views === null ? null : Number(item.views);
+    if (item.likes !== undefined) m.likes = item.likes === null ? null : Number(item.likes);
+    if (item.unique !== undefined) m.unique = Number(item.unique);
+    m.at = new Date().toISOString();
+    video.metrics[platform.id] = m;
+    if (Array.isArray(item.retention) && item.retention.length) video.retention = item.retention.map(Number);
+    matched++;
+  }
+  platform.lastAt = new Date().toISOString();
+  platform.lastSource = 'vía Muse';
+  delete platform.lastError;
+  const snap = snapshot(`ingest:${platform.id}`,
+    `${platform.name} actualizado vía Muse${body.note ? ': ' + String(body.note) : ''} (${matched} videos).`,
+    { ingest: { platform: platform.id, account: platform.handle, matched } });
+  return { platform, matched, snapshot: snap };
+}
 
 /* ---------------- Autenticación ---------------- */
 function sessionToken() {
@@ -109,7 +206,7 @@ function statsPayload() {
   const youtube = db.platforms.find((p) => p.id === 'youtube') || {};
   return {
     updatedAt: db.updatedAt,
-    platforms: db.platforms,
+    platforms: db.platforms.map((p) => ({ ...p, status: platformStatus(p) })),
     totalViews,
     goal: {
       subscribers: youtube.followers || 0, subscribersTarget: 1000,
@@ -170,6 +267,20 @@ const server = http.createServer(async (req, res) => {
       return res.end(JSON.stringify({ ok: true }));
     }
 
+    /* Ingest con token (sin sesión; lo usa Muse para empujar cifras) */
+    if (pathname === '/api/ingest' && method === 'POST') {
+      const expected = process.env.INGEST_TOKEN;
+      if (!expected) return sendJson(res, 503, { ok: false, error: 'INGEST_TOKEN no configurado en el servidor' });
+      const given = Buffer.from(String(req.headers['x-ingest-token'] || ''));
+      const want = Buffer.from(expected);
+      if (given.length !== want.length || !crypto.timingSafeEqual(given, want)) {
+        return sendJson(res, 401, { ok: false, error: 'Token incorrecto' });
+      }
+      const result = ingest(await readBody(req));
+      if (result.error) return sendJson(res, 400, { ok: false, error: result.error });
+      return sendJson(res, 200, { ok: true, platform: result.platform.id, matchedVideos: result.matched, snapshot: result.snapshot });
+    }
+
     /* Todo lo demás exige sesión */
     if (!isAuthed(req)) {
       if (pathname.startsWith('/api/')) return sendJson(res, 401, { ok: false, error: 'Sin sesión' });
@@ -223,7 +334,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 201, { ok: true, publication: pub });
     }
     if (pathname === '/api/spider/run' && method === 'POST') {
-      return sendJson(res, 200, { ok: true, snapshot: runSpider('manual') });
+      return sendJson(res, 200, { ok: true, snapshot: await runSpider('manual') });
     }
     if (pathname === '/api/agents/brief' && method === 'GET') {
       return sendJson(res, 200, { brief: agentBrief(), outputs: db.agentOutputs });

@@ -12,9 +12,13 @@ async function api(path, options) {
 function renderPlatforms(stats) {
   $('#total-views').textContent = fmt(stats.totalViews);
   $('#updated').textContent = 'Última actualización: ' + new Date(stats.updatedAt).toLocaleString('es');
-  $('#spider-status').textContent = `Spider cada 10 min · ${stats.spider.readings} lecturas`;
+  const last = stats.spider.last;
+  $('#spider-status').textContent = last
+    ? `Spider cada 10 min · ${stats.spider.readings} lecturas · última ${new Date(last.at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })} (${last.source})`
+    : `Spider cada 10 min · ${stats.spider.readings} lecturas`;
   $('#platforms').innerHTML = stats.platforms.map((p) => `
     <article class="platform"><h4>${p.name}</h4><p class="handle">${p.handle}</p>
+    <p class="meta"><span class="badge">${p.status || 'pendiente'}</span>${p.lastAt ? ` · ${new Date(p.lastAt).toLocaleString('es')}` : ''}</p>
     <div class="views">${fmt(p.views)}</div><div class="meta">vistas registradas</div>
     <div class="meta"><b>${fmt(p.followers)}</b> ${p.followersLabel || 'seguidores'} · <b>${fmt(p.posts)}</b> publicaciones${p.likes != null ? ` · <b>${fmt(p.likes)}</b> me gusta` : ''}</div>
     <p class="muted">${p.note || ''}</p></article>`).join('');
@@ -22,7 +26,7 @@ function renderPlatforms(stats) {
   $('#goal-bar').style.width = Math.min(100, (stats.goal.subscribers / stats.goal.subscribersTarget) * 100) + '%';
   $('#goal-note').textContent = stats.goal.note;
   $('#history').innerHTML = stats.history.slice().reverse().slice(0, 20).map((h) =>
-    `<li>${new Date(h.at).toLocaleString('es')} · ${h.source} · ${fmt(h.totalViews)} vistas totales</li>`).join('') || '<li>Aún sin lecturas. Pulsa «Ejecutar spider ahora».</li>';
+    `<li>${new Date(h.at).toLocaleString('es')} · ${h.source} · ${fmt(h.totalViews)} vistas totales${h.note ? `<br><small>${h.note}</small>` : ''}</li>`).join('') || '<li>Aún sin lecturas. Pulsa «Ejecutar spider ahora».</li>';
 }
 
 function renderVideos() {

@@ -8,13 +8,14 @@ Panel privado personal de Jonnathan para NYC Frutiss, Fruti-Novela y La Casa de 
 - Cola de prompts editable: borrador → aprobado → generando → listo → publicado.
 - Registro de publicación con enlaces.
 - Sala de agentes Muse / OpenAI, con encargo copiable para ChatGPT.
-- **Spider cada 10 minutos**: registra lecturas en `data/db.json` y acumula el historial sin borrar lo anterior.
+- **Spider cada 10 minutos**: lee en vivo el RSS público de YouTube (@FrutiNovelasTVHD) y actualiza vistas/likes por ID de video; acumula el historial en `data/db.json` sin borrar lo anterior.
+- **Ingest para Muse**: Facebook/Instagram/TikTok entran por `POST /api/ingest` con token, cuando Muse los lee con sus conectores.
 - Login con clave. Sin dependencias externas: solo módulos nativos de Node.js.
 
 ## Ejecutar local
 
 ```bash
-PANEL_PASSWORD=tu-clave npm start
+PANEL_PASSWORD=tu-clave INGEST_TOKEN=tu-token npm start
 # http://localhost:3000
 ```
 
@@ -33,7 +34,8 @@ Todas las rutas (salvo `/health` y el login) exigen sesión.
 | GET / POST | `/api/prompts` | Lista / crea prompts |
 | PATCH / DELETE | `/api/prompts/:id` | Edita estado o borra un prompt |
 | GET / POST | `/api/publications` | Registro de publicación |
-| POST | `/api/spider/run` | Ejecuta la spider ahora |
+| POST | `/api/spider/run` | Ejecuta la spider ahora (YouTube en vivo) |
+| POST | `/api/ingest` | Empuja cifras (header `x-ingest-token`); sin `INGEST_TOKEN` responde 503 |
 | GET | `/api/agents/brief` | Encargo copiable para OpenAI + respuestas guardadas |
 
 ## Despliegue en Hostinger (app Node.js)
@@ -44,12 +46,20 @@ Todas las rutas (salvo `/health` y el login) exigen sesión.
 4. Configura:
    - **Comando de inicio:** `npm start` (o `node server.js`)
    - **Puerto:** el que asigne Hostinger; la app lee `process.env.PORT` y por defecto usa `3000`.
-   - **Variables de entorno:** `PANEL_PASSWORD` con una clave fuerte y privada.
+   - **Variables de entorno:** `PANEL_PASSWORD` con una clave fuerte y privada, e `INGEST_TOKEN` con un token secreto para Muse.
 5. Despliega y entra a tu dominio: te pedirá la clave del panel.
 6. Cada vez que subas cambios a GitHub, Hostinger puede redesplegar la app.
 
 ### Notas
 
 - Los datos viven en `data/db.json`. En algunos planes el sistema de archivos puede reiniciarse al redesplegar: haz copia de ese archivo antes de redesplegar, o muévelo a una base de datos cuando el panel crezca.
-- La spider registra los totales cargados en el panel. Para lectura en vivo hay que conectar las APIs oficiales de YouTube/Facebook/Instagram/TikTok en `runSpider()` dentro de `server.js`; el historial y la interfaz quedan iguales.
+- La spider lee YouTube en vivo por RSS público (vistas y likes por video; no da suscriptores ni retención). Facebook/Instagram/TikTok no tienen lectura directa aquí: Muse los lee con sus conectores y empuja las cifras a `/api/ingest`. El dashboard muestra por plataforma: en vivo, vía Muse o pendiente, con hora de la última lectura.
 - Nunca pongas claves de API en el frontend ni en GitHub: solo en variables de entorno del servidor.
+
+## Ingest (ejemplo)
+
+```bash
+curl -X POST https://TU-DOMINIO/api/ingest \
+  -H 'Content-Type: application/json' -H 'x-ingest-token: TU_TOKEN' \
+  -d '{"platform":"facebook","account":"De Cero a Manhattan","followers":9,"views":970,"videos":[{"id":"nyc-cap2","platformId":"1184366360616483","views":970,"likes":8,"retention":[100,71,46]}],"note":"lectura Muse"}'
+```

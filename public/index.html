@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FrutiNovelas Studio</title><link rel="stylesheet" href="/styles.css"></head>
+<title>FrutiNovelas Studio</title><link rel="stylesheet" href="/styles.css">
+<script>document.documentElement.dataset.theme=localStorage.getItem('fruti-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');</script></head>
 <body>
 <header class="topbar">
   <div class="brand"><span class="logo-sm">🍌</span><div><strong>FrutiNovelas Studio</strong><small>Panel privado · NYC Frutiss · Fruti-Novela · La Casa de las Frutas</small></div></div>
   <div class="top-actions">
-    <span id="spider-status" class="pill"></span>
-    <button id="spider-run" class="btn ghost">Ejecutar spider ahora</button>
+    <span id="spider-status" class="pill" title="El spider lee las plataformas automáticamente cada 10 minutos"></span>
+    <button id="theme-toggle" class="btn ghost theme-btn" title="Cambiar claro / oscuro" aria-label="Cambiar claro / oscuro">☀️</button>
     <button id="logout" class="btn ghost">Salir</button>
   </div>
 </header>

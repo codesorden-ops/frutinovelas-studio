@@ -1,0 +1,1 @@
+{"description":"Panel privado personal de Fruti Novelas: estadísticas por plataforma, retención, cola de prompts, agentes y spider cada 10 minutos.","engines":{"node":">=18"},"license":"UNLICENSED","main":"server.js","name":"frutinovelas-studio","private":true,"scripts":{"dev":"node --watch server.js","start":"node server.js"},"type":"commonjs","version":"1.0.0"}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrutiNovelas Studio · Acceso</title><link rel="stylesheet" href="/styles.css"></head>
+<body class="login-body">
+<main class="login-card">
+  <div class="logo">🍌</div>
+  <h1>FrutiNovelas Studio</h1>
+  <p>Panel privado de Jonnathan</p>
+  <form id="login-form">
+    <input type="password" id="password" placeholder="Clave del panel" autocomplete="current-password" required autofocus>
+    <button type="submit">Entrar</button>
+    <p id="error" class="error"></p>
+  </form>
+</main>
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: document.getElementById('password').value }) });
+  if (res.ok) location.href = '/';
+  else document.getElementById('error').textContent = 'Clave incorrecta. Inténtalo otra vez.';
+});
+</script></body></html>

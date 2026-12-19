@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrutiNovelas Studio</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo-sm">🍌</span><div><strong>FrutiNovelas Studio</strong><small>Panel privado · NYC Frutiss · Fruti-Novela · La Casa de las Frutas</small></div></div>
+  <div class="top-actions">
+    <span id="spider-status" class="pill"></span>
+    <button id="spider-run" class="btn ghost">Ejecutar spider ahora</button>
+    <button id="logout" class="btn ghost">Salir</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div><h2>Marcador en vivo</h2><p id="updated"></p></div>
+    <div class="hero-total"><span id="total-views">—</span><small>vistas totales registradas</small></div>
+  </section>
+  <section id="platforms" class="grid platforms"></section>
+
+  <section class="card">
+    <h3>Meta de monetización · YouTube</h3>
+    <div class="goal-row"><span id="goal-subs"></span><div class="bar"><div id="goal-bar"></div></div></div>
+    <p class="muted" id="goal-note"></p>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h3>Videos por serie</h3>
+      <div class="filters" id="series-filters">
+        <button data-series="todas" class="chip active">Todas</button>
+        <button data-series="NYC Frutiss" class="chip">NYC Frutiss</button>
+        <button data-series="Fruti-Novela" class="chip">Fruti-Novela</button>
+        <button data-series="La Casa de las Frutas" class="chip">La Casa de las Frutas</button>
+      </div>
+    </div>
+    <div id="videos" class="grid videos"></div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h3>Retención segundo a segundo</h3>
+      <label>Comparar: <select id="retention-select"></select></label>
+    </div>
+    <canvas id="retention" height="280"></canvas>
+    <p class="muted" id="retention-note"></p>
+    <p class="legend"><span class="sw model"></span> Video modelo (Fruti-Novela cap. 1) &nbsp; <span class="sw compare"></span> Capítulo seleccionado</p>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><h3>Cola de prompts</h3><span class="muted">borrador → aprobado → generando → listo → publicado</span></div>
+    <form id="prompt-form" class="inline-form">
+      <select name="series"><option>NYC Frutiss</option><option>Fruti-Novela</option><option>La Casa de las Frutas</option></select>
+      <input name="title" placeholder="Título del capítulo" required>
+      <select name="agent"><option>Muse</option><option>OpenAI</option><option>Jonnathan</option></select>
+      <input name="body" placeholder="Prompt o notas">
+      <button class="btn" type="submit">Añadir</button>
+    </form>
+    <div id="prompts" class="kanban"></div>
+  </section>
+
+  <section class="card">
+    <h3>Registro de publicación</h3>
+    <form id="pub-form" class="inline-form">
+      <input name="video" placeholder="Video" required>
+      <select name="platform"><option>YouTube</option><option>Facebook</option><option>Instagram</option><option>TikTok</option></select>
+      <input name="url" placeholder="Enlace">
+      <button class="btn" type="submit">Registrar</button>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Video</th><th>Plataforma</th><th>Estado</th><th>Enlace</th></tr></thead>
+    <tbody id="publications"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h3>Sala de agentes</h3>
+    <div class="grid agents">
+      <article class="agent"><h4>Agente analista · Muse</h4><p>Lee el historial de la spider, detecta dónde cae la retención y qué perspectiva repetir del video modelo.</p></article>
+      <article class="agent"><h4>Creador de prompts · Muse</h4><p>Convierte el análisis en el prompt del siguiente capítulo. Jonnathan aprueba antes de generar y publicar.</p></article>
+      <article class="agent"><h4>Puente OpenAI</h4><p>Sin conector directo todavía: copia el encargo completo, pégalo en ChatGPT y guarda aquí su respuesta para compararla.</p></article>
+    </div>
+    <label class="brief-label">Encargo para OpenAI (copiable)
+      <textarea id="brief" rows="10" readonly></textarea>
+    </label>
+    <button id="copy-brief" class="btn">Copiar encargo</button>
+    <form id="output-form" class="output-form">
+      <label>Respuesta del agente
+        <textarea name="text" rows="4" placeholder="Pega aquí la respuesta de OpenAI o de Muse" required></textarea>
+      </label>
+      <button class="btn ghost" type="submit">Guardar respuesta</button>
+    </form>
+    <div id="agent-outputs"></div>
+  </section>
+
+  <section class="card">
+    <h3>Historial de la spider</h3>
+    <p class="muted">Lectura automática cada 10 minutos. El historial se acumula sin borrar lo anterior.</p>
+    <ul id="history" class="history"></ul>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body></html>
